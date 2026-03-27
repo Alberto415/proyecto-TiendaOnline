@@ -1,41 +1,19 @@
 @use "../base/variables";
 
 .categoria-main{
-    padding: 2rem 0;
-    background-color: variables.$grisClaro;
-    text-align: center;
-
-    h1{
-        margin-bottom: 2rem;
-        text-transform: uppercase;
-    }
+    padding: 2.4rem 0 4rem;
+    background-color: var(--color-bg);
 }
-.productos{
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 1.5rem;
-}
-.producto_cat{
-    background-color: variables.$blanco;
-    padding: 1rem;
-    border-radius: .5rem;
-
-    img{
-        height: 10rem;
-        width: 100%;
-    }
-}
-.producto_cat-contenido{
-    padding: 1rem 0;
+.categoria-encabezado{
     display: flex;
     flex-direction: column;
-    text-align: left;
+    gap: .6rem;
+    margin-bottom: 2rem;
 
-    .nombre{
-        font-size: 1.3rem;
+    h1{
+        text-transform: capitalize;
     }
-    .precio{
-        font-size: 1.5rem;
-        font-weight: bold;
-    }
+}
+.categoria-subtexto{
+    color: var(--color-muted);
 }

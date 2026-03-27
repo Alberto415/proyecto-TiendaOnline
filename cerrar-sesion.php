@@ -8,3 +8,4 @@
     //mejor forma para cerrar sesion, vaciar el arreglo de sesion
     $_SESSION = [];
     header('Location: /index.php');
+    exit;

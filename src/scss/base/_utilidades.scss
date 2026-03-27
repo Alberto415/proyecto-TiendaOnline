@@ -1,8 +1,7 @@
 .contenedor{
-    width: 95%;
-    height: 100%;
-    max-width: 120rem;
+    width: min(120rem, 100%);
     margin: 0 auto;
+    padding: 0 var(--container-padding);
 }
 .centrar{
     margin: 0 auto;

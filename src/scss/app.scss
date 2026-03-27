@@ -11,9 +11,11 @@
 @use 'layout/login';
 @use 'layout/btnCarrito';
 @use 'layout/btnLogin';
-@use 'layout/eventos';
+@use 'layout/home';
+@use 'layout/catalogo';
 @use 'layout/categoria';
 @use 'layout/producto';
+@use 'layout/carrito';
 @use 'layout/pagar';
 @use 'layout/footer';
 

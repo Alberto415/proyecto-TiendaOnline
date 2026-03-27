@@ -22,34 +22,95 @@
 }
 
 .index-main {
-    display: flex;
-
-    main {
-        width: 100%;
-    }
+    display: grid;
+    grid-template-columns: minmax(220px, 260px) 1fr;
+    gap: 2.4rem;
+    padding: 2.4rem 0 4rem;
 }
-.aside {
-    background-color: variables.$gris;
+.index-content{
     display: flex;
     flex-direction: column;
-    width: 12rem;
-    padding: 4rem 3rem 4rem 1rem;
-    gap: 1rem;
+    gap: 3rem;
+}
+.aside {
+    background-color: var(--color-surface);
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    gap: 1.2rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    height: fit-content;
+    position: sticky;
+    top: 7.5rem;
+}
+.aside-titulo{
+    font-size: 2rem;
+    font-weight: 600;
+}
+.aside-lista{
+    display: grid;
+    gap: .8rem;
 }
 .aside-categoria {
-    text-transform: uppercase;
-    padding: .5rem;
-    width: 8rem;
-    height: 2rem;
-    border-radius: .5rem;
-    background-color: variables.$grisClaro;
-    transition: .1s;
+    text-transform: capitalize;
+    padding: .8rem 1rem;
+    border-radius: .9rem;
+    background-color: var(--color-surface-alt);
+    border: 1px solid transparent;
+    transition: .2s ease;
     
     &:hover {
+        border-color: var(--color-border);
+        transform: translateX(4px);
+    }
+}
+
+.hero{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2.4rem;
+    align-items: center;
+    padding: 2.4rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+}
+.hero-eyebrow{
+    text-transform: uppercase;
+    letter-spacing: .24rem;
+    font-size: 1.1rem;
+    color: var(--color-muted);
+    margin-bottom: .6rem;
+}
+.hero-text{
+    margin: 1.2rem 0 1.6rem;
+    color: var(--color-muted);
+}
+.hero-acciones{
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.hero-media{
+    display: flex;
+    justify-content: center;
+}
+.hero-media img{
+    border-radius: var(--radius-md);
+    max-height: 28rem;
+    object-fit: cover;
+}
+
+@media (max-width: 960px){
+    .index-main{
         display: flex;
-        width: 10rem;
-        height: 3rem;
-        align-items: center;
-        transition: .2s;
+        flex-direction: column;
+    }
+    .aside{
+        position: static;
+        order: 2;
     }
 }

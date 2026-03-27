@@ -2,108 +2,131 @@
 
 // BOTONES
 .btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    padding: .5rem 1rem;
-    border: none;
-    border-radius: .5rem;
+    justify-content: center;
+    padding: .9rem 1.6rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
     cursor: pointer;
+    font-weight: 600;
+    gap: .6rem;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-card);
+    }
+
+    &:active {
+        transform: translateY(0);
+        box-shadow: none;
+    }
+
+    &:disabled,
+    &[disabled]{
+        opacity: .5;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+    }
 }
 .btn-naranja{
     background-color: variables.$naranja;
     color: variables.$blanco;
-    transition: .3s;
     
     &:hover {
         background-color: variables.$naranjaOsc;
-        transition: .3s;
     }
 }
 .btn-azul{
     background-color: variables.$azul;
     color: variables.$blanco;
-    transition: .3s;
     
     &:hover {
         background-color: variables.$azulOscuro;
-        transition: .3s;
     }
 }
 .btn-azulOsc{
     background-color: variables.$azulOscuro;
     color: variables.$blanco;
-    transition: .3s;
     
     &:hover {
         background-color: variables.$azulOscuroM;
-        transition: .3s;
     }
 }
 .btn-azulCl{
     background-color: variables.$azulClaro;
-    color: variables.$blanco;
-    transition: .3s;
+    color: variables.$negro;
 
     &:hover {
         background-color: variables.$azul;
-        transition: .3s;
+        color: variables.$blanco;
     }
 }
 .btn-verde{
     background-color: variables.$verde;
     color: variables.$blanco;
-    transition: .3s;
 
     &:hover {
         background-color: variables.$verdeOscuro;
-        transition: .3s;
     }
 }
 .btn-verdeOsc{
-    background-color: variables.$verde;
+    background-color: variables.$azul;
     color: variables.$blanco;
-    transition: .3s;
 
     &:hover {
-        background-color: variables.$verdeOscuro;
-        transition: .3s;
+        background-color: variables.$azulOscuro;
     }
 }
 .btn-rojo{
     background-color: variables.$rojo;
     color: variables.$blanco;
-    transition: .3s;
 
     &:hover {
         background-color: variables.$rojoOsc;
-        transition: .3s;
     }
+}
+.btn-ghost{
+    background-color: transparent;
+    color: variables.$negro;
+    border: 1px solid var(--color-border);
+
+    &:hover{
+        background-color: var(--color-surface-alt);
+        color: variables.$negro;
+    }
+}
+.btn-hero{
+    padding: 1rem 2rem;
+    border-radius: var(--radius-md);
 }
 
 .btn-volver{
-    width: 3rem;
-    text-align: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    align-items: center;
+    justify-content: center;
     margin-bottom: 2rem;
 }
 .btn-comprar {
     margin: 2rem auto 0 auto;
-    width: 15rem;
-    height: 4rem;
+    width: 16rem;
+    height: 4.2rem;
     justify-content: center;
     background-color: variables.$amarillo;
     text-transform: uppercase;
     gap: 1rem;
-    color: variables.$azulOscuro;
-    transition: .3s;
-    
-    &:hover {
-        width: 18rem;
-        transition: .3s;
-    }
+    color: variables.$negro;
 }
 .btn-agregar{
     width: 8rem;
     justify-content: center;
     gap: .5rem;
     align-items: center;
+}
+.is-disabled{
+    opacity: .5;
+    pointer-events: none;
 }

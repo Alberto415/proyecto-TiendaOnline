@@ -1,5 +1,6 @@
 <?php
     require '../../includes/app.php';
+    estaAutenticado();
 
     $db = conectarDB();
 
@@ -8,16 +9,20 @@
     $resultadoCategorias = mysqli_query($db, $queryCat);
 
     //validar la URL por id valido
-    $id = $_GET['id'];
-    $id = filter_var($id, FILTER_VALIDATE_INT);
+    $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 
     if(!$id){
         header('Location: /admin/index.php');
+        exit;
     }
 
     $query = "SELECT * FROM productos WHERE id=$id";
     $resultado = mysqli_query($db, $query);
-    $producto = mysqli_fetch_assoc($resultado);
+    $producto = $resultado ? mysqli_fetch_assoc($resultado) : null;
+    if(!$producto){
+        header('Location: /admin/index.php');
+        exit;
+    }
 
     // ERRORES
     $errores = [];
@@ -27,13 +32,10 @@
     $nombre = $producto['nombre'];
     $precio = $producto['precio'];
     $descripcion = $producto['descripcion'];
-    $categorias_id = $producto['categorias_id'];
+    $categoria_id = $producto['categorias_id'];
     
     // SE EJECUTA AL MOMENTO DE ENVIAR LOS DATOS
     if($_SERVER['REQUEST_METHOD'] === 'POST'){
-        // ELIMINAR IMAGEN DE CARPETA
-        unlink('../../images/'.$producto['imagen']);
-
         //Asignar archivos a una variable, la variable es igual a la imagen subida
         $imagen = $_FILES['imagen'];
         $medida = 1000*1000;
@@ -43,13 +45,15 @@
         $nombre = mysqli_real_escape_string($db, $_POST['nombre']);
         $precio = mysqli_real_escape_string($db, $_POST['precio']);
         $descripcion = mysqli_real_escape_string($db, $_POST['descripcion']);
-        $categorias_id = mysqli_real_escape_string($db, $_POST['categorias_id']);
+        $categoria_id = mysqli_real_escape_string($db, $_POST['categoria_id']);
+
+        $nuevaImagen = $imagen['name'] ?? '';
 
         // VALIDACIÓN DE IMAGEN
-        if(!$imagen['name'] || $imagen['error']){
+        if($nuevaImagen && $imagen['error']){
             $errores[] = "Debes añadir una imagen";
         }
-        if($imagen['size']>$medida){
+        if($nuevaImagen && $imagen['size'] > $medida){
             $errores[] = "La imagen es muy pesada";
         }
 
@@ -63,10 +67,10 @@
         if(!$precio){
             $errores[] = "Debes añadir un precio";
         }
-        if(strlen( $descripcion )<20){
-            $errores[] = "Debes añadir una descripcion y debe tener almenos 50 caracteres";
+        if(strlen($descripcion) < 50){
+            $errores[] = "Debes añadir una descripcion y debe tener al menos 50 caracteres";
         }
-        if(!$categorias_id){
+        if(!$categoria_id){
             $errores[] = "Debes elegir una categoria";
         }
 
@@ -77,25 +81,36 @@
 
             //subir foto a carpeta interna
             if(!is_dir($carpetaImagenes)){
-                mkdir($carpetaImagenes); // SI NO EXISTE LA CARPETA, SE CREA
+                mkdir($carpetaImagenes, 0755, true); // SI NO EXISTE LA CARPETA, SE CREA
             }
 
-            // GENERAR NOMBRE PARA IMAGEN
-            $nombreImagen = md5( uniqid( rand(), true) ). ".jpg";
+            $nombreImagen = $producto['imagen'];
 
-            // MOVER LA IMAGEN A LA CARPETA
-            move_uploaded_file($imagen['tmp_name'], $carpetaImagenes . $nombreImagen);
-            
+            if($nuevaImagen){
+                // GENERAR NOMBRE PARA IMAGEN
+                $nombreImagen = md5( uniqid( rand(), true) ). ".jpg";
+
+                // MOVER LA IMAGEN A LA CARPETA
+                move_uploaded_file($imagen['tmp_name'], $carpetaImagenes . $nombreImagen);
+
+                // ELIMINAR IMAGEN ANTERIOR
+                $rutaAnterior = $carpetaImagenes . $producto['imagen'];
+                if($producto['imagen'] && file_exists($rutaAnterior)){
+                    unlink($rutaAnterior);
+                }
+            }
+
             //GENERAR CODIGO DE BARRAS DEL PRODUCTO
             $codigoBarras = $producto['codigo'];
 
-            $queryProd = "UPDATE productos SET stock=$stock, nombre='$nombre', precio=$precio, imagen='$nombreImagen', descripcion='$descripcion', codigo=$codigoBarras, categorias_id=$categorias_id WHERE id=$id";
+            $queryProd = "UPDATE productos SET stock=$stock, nombre='$nombre', precio=$precio, imagen='$nombreImagen', descripcion='$descripcion', codigo='$codigoBarras', categorias_id=$categoria_id WHERE id=$id";
 
             $resultadoProd = mysqli_query($db, $queryProd);
             
             if($resultadoProd){
                 // REDIRECCIONAR
                 header("Location: /admin/index.php?resultado=2");
+                exit;
             }
         }
     }
@@ -103,7 +118,7 @@
     incluirTemplate('header');
 ?>
 
-    <main class="inventario">
+    <main class="inventario" id="main-content">
         <div class="contenedor inventario-contenido">
             <h1>Editar producto</h1>
             <a class="btn btn-naranja btn-volver" href="../index.php">
@@ -124,7 +139,7 @@
             </a>
             
             <?php foreach($errores as $error): ?>
-                <div class="alerta error">
+                <div class="alerta error" role="alert">
                     <?php echo $error; ?>
                 </div>
             <?php endforeach; ?>
@@ -149,6 +164,7 @@
                             name="nombre" 
                             id="nombre" 
                             value="<?php echo $nombre;?>"
+                            required
                         > <!-- VALUE GUARDA DATOS PARA NO INSERTARLOS DE NUEVO -->
                     </div>
 
@@ -161,6 +177,7 @@
                                 id="precio" 
                                 min="0"
                                 value="<?php echo $precio;?>"
+                                required
                             >
                         </div>
                         <div class="campo">
@@ -171,6 +188,7 @@
                                 id="stock" 
                                 min="0"
                                 value="<?php echo $stock;?>"
+                                required
                             >
                         </div>
                     </div>
@@ -179,16 +197,17 @@
                         <label for="descripcion">Descripción:</label>
                         <textarea 
                             name="descripcion" 
-                            id="descripcion"><?php echo $descripcion; ?></textarea>
+                            id="descripcion"
+                            required><?php echo $descripcion; ?></textarea>
                     </div>
 
                     <div class="campo">
                         <label for="categoria">Categoria:</label>
-                        <select name="categorias_id">
+                        <select name="categoria_id" required>
                             <option value="" disabled selected>-- Seleccionar --</option>
     
                             <?php while($categoria = mysqli_fetch_assoc($resultadoCategorias)): ?>
-                                <option <?php echo $categorias_id === $categoria['id'] ? 'selected' : ''; ?> value="<?php echo $categoria['id']; ?>">
+                                <option <?php echo $categoria_id === $categoria['id'] ? 'selected' : ''; ?> value="<?php echo $categoria['id']; ?>">
                                     <?php echo $categoria['nombre']; ?>
                                 </option>
                             <?php endwhile; ?>

@@ -1,14 +1,9 @@
 <?php
     require '../includes/app.php';
-    incluirTemplate('header');
+    estaAutenticado();
 
     // Conectar a BD
     $db = conectarDB();
-
-    $query = "SELECT * FROM productos";
-    $resultadoProductos = mysqli_query($db, $query);
-
-    $resultado = $_GET['resultado'] ?? null;
 
     if($_SERVER['REQUEST_METHOD'] === 'POST'){
         
@@ -20,28 +15,39 @@
             $query = "SELECT imagen FROM productos WHERE id = $id";
             $resultado = mysqli_query($db, $query);
             $producto = mysqli_fetch_assoc($resultado);
-            unlink('../imagenes/'.$producto['imagen']);
+            $rutaImagen = '../images/' . $producto['imagen'];
+            if($producto['imagen'] && file_exists($rutaImagen)){
+                unlink($rutaImagen);
+            }
             
             //eliminar propiedad
             $query = "DELETE FROM productos WHERE id=$id";
             $resultado = mysqli_query($db, $query);
             if($resultado){
-                header('Location: /tiendaOnline/admin/index.php?resultado=3');
+                header('Location: /admin/index.php?resultado=3');
+                exit;
             }
         }
     }
+
+    $query = "SELECT * FROM productos";
+    $resultadoProductos = mysqli_query($db, $query);
+
+    $resultado = $_GET['resultado'] ?? null;
+
+    incluirTemplate('header');
 ?>
 
-    <main class="productos_admin">
+    <main class="productos_admin" id="main-content">
         <div class="contenedor">
             <h1>Administrador de Inventario</h1>
             
             <?php if(intval($resultado) === 1):?>
-                <p class="alerta exito">Producto añadido correctamente</p>
+                <p class="alerta exito" role="status">Producto añadido correctamente</p>
             <?php elseif(intval($resultado) === 2):?>
-                <p class="alerta exito">Producto editado correctamente</p>
+                <p class="alerta exito" role="status">Producto editado correctamente</p>
             <?php elseif(intval($resultado) === 3):?>
-                <p class="alerta exito">Producto eliminado correctamente</p>
+                <p class="alerta exito" role="status">Producto eliminado correctamente</p>
             <?php endif; ?>
 
             <div class="interacciones-admin">
@@ -59,16 +65,20 @@
                 </a>
             </div>
 
-            <table class="productos-tabla">
-                <thead>
-                    <th>Stock</th>
-                    <th>Nombre</th>
-                    <th>Precio</th>
-                    <th>Descripción</th>
-                    <th>Código de Barras</th>
-                    <th>Imagen</th>
-                </thead>
-                <tbody>
+            <div class="tabla-responsive">
+                <table class="productos-tabla">
+                    <thead>
+                        <tr>
+                            <th>Stock</th>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Descripción</th>
+                            <th>Codigo de Barras</th>
+                            <th>Imagen</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                     <?php while($producto = mysqli_fetch_assoc($resultadoProductos)): ?>
                         <tr class="tr">
                             <td> <?php echo $producto['stock']; ?> </td>
@@ -77,7 +87,7 @@
                             <td class="tr-desc"> <?php echo $producto['descripcion']; ?> </td>
                             <td> <?php echo $producto['codigo']; ?> </td>
                             <td>
-                                <img src="../images/<?php echo $producto['imagen']; ?>" alt="imagen">
+                                <img src="<?php echo obtenerImagenProducto($producto['imagen']); ?>" alt="<?php echo $producto['nombre']; ?>">
                             </td>
                             <td>
                                 <div class="btns-int">
@@ -98,7 +108,7 @@
                                             <path d="M16 5l3 3" />
                                         </svg>
                                     </a>
-                                    <form method="POST" en>
+                                    <form method="POST">
                                         <input type="hidden" name="id" value="<?php echo $producto['id']; ?>">
                                         <button class="btn btn-rojo btn-eliminar" type="submit">
                                             <svg
@@ -117,8 +127,9 @@
                             </td>
                         </tr>
                     <?php endwhile; ?>
-                </tbody>
-            </table>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </main>
 

@@ -1,15 +1,15 @@
 .user-profile {
-            width: 12rem;
-            height: 51px;
-            border-radius: 15px;
+            width: 13rem;
+            height: 50px;
+            border-radius: 16px;
             cursor: pointer;
             transition: 0.3s ease;
             background: linear-gradient(
                 to bottom right,
-                #2e8eff 0%,
-                rgba(46, 142, 255, 0) 30%
+                rgba(52, 131, 250, 0.65) 0%,
+                rgba(52, 131, 250, 0) 35%
             );
-            background-color: rgba(46, 142, 255, 0.2);
+            background-color: rgba(52, 131, 250, 0.2);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -19,28 +19,28 @@
 
         .user-profile:hover,
         .user-profile:focus {
-            background-color: rgba(46, 142, 255, 0.7);
-            box-shadow: 0 0 10px rgba(46, 142, 255, 0.5);
+            background-color: rgba(52, 131, 250, 0.7);
+            box-shadow: 0 0 14px rgba(52, 131, 250, 0.4);
             outline: none;
         }
 
         .user-profile-inner {
-            width: 11.8rem;
-            height: 47px;
-            border-radius: 13px;
-            background-color: #1a1a1a;
+            width: 12.6rem;
+            height: 46px;
+            border-radius: 14px;
+            background-color: #1f1d1a;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 15px;
+            gap: 12px;
             color: #fff;
             font-weight: 600;
-            font-family: sans-serif;
+            font-family: inherit;
             font-size: 14px;
         }
 
         .user-profile-inner svg {
-            width: 27px;
-            height: 27px;
+            width: 24px;
+            height: 24px;
             fill: #fff;
         }

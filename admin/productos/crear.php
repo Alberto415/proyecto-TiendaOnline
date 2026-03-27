@@ -1,5 +1,6 @@
 <?php
     require '../../includes/app.php';
+    estaAutenticado();
 
     $db = conectarDB();
 
@@ -15,7 +16,7 @@
     $nombre = '';
     $precio = '';
     $descripcion = '';
-    $categorias_id = '';
+    $categoria_id = '';
 
     // SE EJECUTA AL MOMENTO DE ENVIAR LOS DATOS
     if($_SERVER['REQUEST_METHOD'] === 'POST'){
@@ -28,7 +29,7 @@
         $nombre = mysqli_real_escape_string($db, $_POST['nombre']);
         $precio = mysqli_real_escape_string($db, $_POST['precio']);
         $descripcion = mysqli_real_escape_string($db, $_POST['descripcion']);
-        $categorias_id = mysqli_real_escape_string($db, $_POST['categorias_id']);
+        $categoria_id = mysqli_real_escape_string($db, $_POST['categoria_id']);
 
         // VALIDACIÓN DE IMAGEN
         if(!$imagen['name'] || $imagen['error']){
@@ -48,10 +49,10 @@
         if(!$precio){
             $errores[] = "Debes añadir un precio";
         }
-        if(strlen( $descripcion )<20){
-            $errores[] = "Debes añadir una descripcion y debe tener almenos 50 caracteres";
+        if(strlen($descripcion) < 50){
+            $errores[] = "Debes añadir una descripcion y debe tener al menos 50 caracteres";
         }
-        if(!$categorias_id){
+        if(!$categoria_id){
             $errores[] = "Debes elegir una categoria";
         }
 
@@ -61,7 +62,7 @@
 
             //subir foto a carpeta interna
             if(!is_dir($carpetaImagenes)){
-                mkdir($carpetaImagenes); // SI NO EXISTE LA CARPETA, SE CREA
+                mkdir($carpetaImagenes, 0755, true); // SI NO EXISTE LA CARPETA, SE CREA
             }
 
             // GENERAR NOMBRE PARA IMAGEN
@@ -77,13 +78,14 @@
                 $codigoBarras .= strval($num);
             }
             
-            $query = "INSERT INTO productos (stock, nombre, precio, imagen, descripcion, codigo, categorias_id) VALUES ('$stock','$nombre', '$precio', '$nombreImagen', '$descripcion', '$codigoBarras', '$categorias_id')";
+            $query = "INSERT INTO productos (stock, nombre, precio, imagen, descripcion, codigo, categorias_id) VALUES ('$stock','$nombre', '$precio', '$nombreImagen', '$descripcion', '$codigoBarras', '$categoria_id')";
 
             $resultado = mysqli_query($db, $query);
             
             if($resultado){
                 // REDIRECCIONAR
                 header("Location: /admin/index.php?resultado=1");
+                exit;
             }
         }
     }
@@ -91,7 +93,7 @@
     incluirTemplate('header');
 ?>
 
-    <main class="inventario">
+    <main class="inventario" id="main-content">
         <div class="contenedor inventario-contenido">
             <h1>Agregar producto</h1>
             <a class="btn btn-naranja btn-volver" href="../index.php">
@@ -112,7 +114,7 @@
             </a>
             
             <?php foreach($errores as $error): ?>
-                <div class="alerta error">
+                <div class="alerta error" role="alert">
                     <?php echo $error; ?>
                 </div>
             <?php endforeach; ?>
@@ -127,6 +129,7 @@
                             name="imagen" 
                             id="imagen"
                             accept="image/jpeg, image/png"
+                            required
                         >
                     </div>
 
@@ -137,6 +140,7 @@
                             name="nombre" 
                             id="nombre" 
                             value="<?php echo $nombre;?>"
+                            required
                         > <!-- VALUE GUARDA DATOS PARA NO INSERTARLOS DE NUEVO -->
                     </div>
 
@@ -149,6 +153,7 @@
                                 id="precio" 
                                 min="0"
                                 value="<?php echo $precio;?>"
+                                required
                             >
                         </div>
                         <div class="campo">
@@ -159,6 +164,7 @@
                                 id="stock" 
                                 min="0"
                                 value="<?php echo $stock;?>"
+                                required
                             >
                         </div>
                     </div>
@@ -167,16 +173,17 @@
                         <label for="descripcion">Descripción:</label>
                         <textarea 
                             name="descripcion" 
-                            id="descripcion"><?php echo $descripcion; ?></textarea>
+                            id="descripcion"
+                            required><?php echo $descripcion; ?></textarea>
                     </div>
 
                     <div class="campo">
                         <label for="categoria">Categoria:</label>
-                        <select name="categorias_id">
+                        <select name="categoria_id" required>
                             <option value="" disabled selected>-- Seleccionar --</option>
     
                             <?php while($categoria = mysqli_fetch_assoc($resultadoCategorias)): ?>
-                                <option <?php echo $categorias_id === $categoria['id'] ? 'selected' : ''; ?> value="<?php echo $categoria['id']; ?>">
+                                <option <?php echo $categoria_id === $categoria['id'] ? 'selected' : ''; ?> value="<?php echo $categoria['id']; ?>">
                                     <?php echo $categoria['nombre']; ?>
                                 </option>
                             <?php endwhile; ?>

@@ -1,7 +1,7 @@
 // BOTON CARRITO
 .add-to-cart {
-  --background-default: #23bd3c;
-  --background-hover: #1a7c12;
+  --background-default: #3483fa;
+  --background-hover: #1f5ec2;
   --background-scale: 1;
   --text-color: #fff;
   --text-o: 1;
@@ -14,7 +14,7 @@
   --cart-clip: 0px;
   --cart-clip-x: 0px;
   --cart-tick-offset: 10px;
-  --cart-tick-color: #FF328B;
+  --cart-tick-color: #ff9900;
   --shirt-y: -16px;
   --shirt-scale: 0;
   --shirt-color: #17171B;
@@ -33,6 +33,36 @@
   cursor: pointer;
   position: relative;
   font-family: inherit;
+}
+
+.add-to-cart.is-added{
+  animation: cart-bump 0.55s ease;
+}
+
+.carrito-badge{
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 6px 12px rgba(29, 26, 22, 0.25);
+  pointer-events: none;
+}
+
+.carrito-badge.is-hidden{
+  display: none;
+}
+
+.carrito-badge.is-bump{
+  animation: badge-pop 0.55s ease;
 }
 
 .add-to-cart:before {
@@ -155,4 +185,28 @@
   --svg-stroke: var(--cart-tick-color);
   stroke-dasharray: 10px;
   stroke-dashoffset: var(--cart-tick-offset);
+}
+
+@keyframes cart-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes badge-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
